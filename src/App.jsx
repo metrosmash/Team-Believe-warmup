@@ -5,13 +5,13 @@ import {
   Route,
   Navigate,
   useLocation,
-  useParams,
   Link,
 } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Lists from './pages/Lists';
+import ListDetail from './pages/ListDetail';
 import Logout from './pages/Logout';
 import { getNextPath } from './lib/redirect';
 import './App.css';
@@ -44,19 +44,6 @@ function PublicRoute({ children }) {
   if (loading) return null;
   const target = pathname === '/login' ? getNextPath(search) : '/dashboard';
   return isAuthenticated ? <Navigate to={target} replace /> : children;
-}
-
-function ListDetail() {
-  const { id } = useParams();
-  const { pathname } = useLocation();
-  return (
-    <main className="lists-page">
-      <p><Link to="/dashboard">Back to dashboard</Link></p>
-      <h1>{pathname.endsWith('/items') ? 'List items' : 'List details'}</h1>
-      <p>This view is ready for the list and item features.</p>
-      <p><Link to={`/lists/${encodeURIComponent(id)}/items`}>View items</Link></p>
-    </main>
-  );
 }
 
 export default function App() {

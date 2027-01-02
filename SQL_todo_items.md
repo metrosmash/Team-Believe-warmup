@@ -35,3 +35,28 @@ create policy "Users can insert items in their own lists"
 -- Grant table-level access
 grant usage on schema public to anon, authenticated;
 grant select, insert on todo_items to anon, authenticated;
+
+-- Policies for issue #7 (list detail: item CRUD)
+-- Users can update items in lists they own
+create policy "Users can update items in their own lists"
+  on todo_items for update
+  using (
+    exists (
+      select 1 from todo_lists
+      where todo_lists.id = todo_items.list_id
+        and todo_lists.user_id = auth.uid()
+    )
+  );
+
+-- Users can delete items in lists they own
+create policy "Users can delete items in their own lists"
+  on todo_items for delete
+  using (
+    exists (
+      select 1 from todo_lists
+      where todo_lists.id = todo_items.list_id
+        and todo_lists.user_id = auth.uid()
+    )
+  );
+
+grant update, delete on todo_items to anon, authenticated;

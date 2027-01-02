@@ -64,3 +64,67 @@ export async function fetchOpenItemCounts(userId) {
 
   return { counts, error: null };
 }
+
+/**
+ * Fetch a single todo list by id, ensuring it belongs to the given user.
+ * RLS on the server enforces auth.uid() = user_id as a defense-in-depth check.
+ */
+export async function fetchList(listId, userId) {
+  const { data, error } = await supabase
+    .from('todo_lists')
+    .select('*')
+    .eq('id', listId)
+    .eq('user_id', userId)
+    .single();
+  return { data, error };
+}
+
+/**
+ * Fetch all items for a list, newest first.
+ * RLS on the server enforces that the user owns the list, so users only
+ * ever see items in their own lists.
+ */
+export async function fetchItems(listId) {
+  const { data, error } = await supabase
+    .from('todo_items')
+    .select('*')
+    .eq('list_id', listId)
+    .order('created_at', { ascending: false });
+  return { data, error };
+}
+
+/**
+ * Create a new item in the given list.
+ */
+export async function createItem(listId, text) {
+  const { data, error } = await supabase
+    .from('todo_items')
+    .insert([{ list_id: listId, text }])
+    .select()
+    .single();
+  return { data, error };
+}
+
+/**
+ * Update an item's fields (e.g. text). RLS enforces list ownership.
+ */
+export async function updateItem(itemId, updates) {
+  const { data, error } = await supabase
+    .from('todo_items')
+    .update(updates)
+    .eq('id', itemId)
+    .select()
+    .single();
+  return { data, error };
+}
+
+/**
+ * Delete an item. RLS enforces list ownership.
+ */
+export async function deleteItem(itemId) {
+  const { error } = await supabase
+    .from('todo_items')
+    .delete()
+    .eq('id', itemId);
+  return { error };
+}
