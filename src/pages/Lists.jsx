@@ -55,7 +55,7 @@ export default function Lists() {
   }, [user?.id]);
 
   const handleListCreated = (newList) => {
-    setLists([newList, ...lists]);
+    setLists([{ ...newList, openItemCount: 0 }, ...lists]);
   };
 
   return (
