@@ -34,6 +34,8 @@ export default function Lists() {
       setError(countErr.message || 'Unable to load item counts.');
     }
 
+    const countsLoaded = countErr === null;
+
     setLists((prev) => {
       const serverIds = new Set(serverLists.map((list) => list.id));
       const localOnly = prev.filter((list) => !serverIds.has(list.id));
@@ -41,7 +43,7 @@ export default function Lists() {
         ...localOnly,
         ...serverLists.map((list) => ({
           ...list,
-          openItemCount: counts[list.id] || 0,
+          openItemCount: countsLoaded ? (counts[list.id] || 0) : undefined,
         })),
       ];
     });
