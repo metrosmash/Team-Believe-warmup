@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { fetchLists } from '../lib/lists';
+import { fetchLists, fetchOpenItemCounts } from '../lib/lists';
 import ListCreateForm from '../components/ListCreateForm';
 import ListItem from '../components/ListItem';
 
@@ -22,15 +22,29 @@ export default function Lists() {
     const { data, error: err } = await fetchLists(user.id);
     if (err) {
       setError(err.message || 'Unable to load lists.');
-    } else {
-      const serverLists = data || [];
-      setLists((prev) => {
-        const serverIds = new Set(serverLists.map((list) => list.id));
-        // Keep locally created lists that haven't synced to the server yet
-        const localOnly = prev.filter((list) => !serverIds.has(list.id));
-        return [...localOnly, ...serverLists];
-      });
+      setLoading(false);
+      return;
     }
+
+    const serverLists = data || [];
+
+    // Fetch open item counts for each list
+    const { counts, error: countErr } = await fetchOpenItemCounts(user.id);
+    if (countErr) {
+      setError(countErr.message || 'Unable to load item counts.');
+    }
+
+    setLists((prev) => {
+      const serverIds = new Set(serverLists.map((list) => list.id));
+      const localOnly = prev.filter((list) => !serverIds.has(list.id));
+      return [
+        ...localOnly,
+        ...serverLists.map((list) => ({
+          ...list,
+          openItemCount: counts[list.id] || 0,
+        })),
+      ];
+    });
     setLoading(false);
   };
 

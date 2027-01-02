@@ -25,3 +25,24 @@ export async function createList(userId, name) {
     .single();
   return { data, error };
 }
+
+/**
+ * Fetch the count of open (not done) items per list for the given user.
+ * Returns a map of listId -> open item count.
+ * Joins todo_lists to enforce user ownership via RLS.
+ */
+export async function fetchOpenItemCounts(userId) {
+  const { data, error } = await supabase
+    .from('todo_items')
+    .select('list_id, todo_lists!inner(user_id)')
+    .eq('todo_lists.user_id', userId)
+    .eq('done', false);
+
+  if (error) return { counts: {}, error };
+
+  const counts = {};
+  for (const row of (data || [])) {
+    counts[row.list_id] = (counts[row.list_id] || 0) + 1;
+  }
+  return { counts, error: null };
+}

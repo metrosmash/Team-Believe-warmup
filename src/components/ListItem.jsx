@@ -8,6 +8,9 @@ export default function ListItem({ list }) {
       </Link>
       <p className="list-meta">
         Created {new Date(list.created_at).toLocaleDateString()}
+        {list.openItemCount !== undefined && (
+          <span className="list-count">· {list.openItemCount} open</span>
+        )}
       </p>
     </div>
   );
